@@ -1,6 +1,6 @@
 # H.S. Bruno — Centro de Aprendizado Tecnológico
 
-> Documentação do projeto, de suas funcionalidades e de sua utilização.
+> Documentação de referência do projeto, funcionalidades, estrutura técnica e uso.
 
 - **Projeto:** H.S. Bruno — Centro de Aprendizado Tecnológico
 - **Tipo:** plataforma educacional web
@@ -14,33 +14,26 @@
 
 ## 1. Apresentação
 
-O H.S. Bruno é uma plataforma educacional desenvolvida para organizar conteúdos introdutórios de informática em um ambiente digital. A proposta é oferecer uma experiência de aprendizagem simples, permitindo que o estudante consulte módulos, acompanhe seu progresso e responda a avaliações.
+O H.S. Bruno é uma plataforma educacional para organizar conteúdos introdutórios de informática em um ambiente digital. O aluno navega pelos módulos e aulas, realiza quizzes por aula e acompanha seu progresso.
 
-O sistema foi planejado para funcionar em computadores e celulares, diretamente pelo navegador, sem exigir a instalação de um aplicativo.
+A plataforma é planejada para computador e celular, acessada pelo navegador, sem instalação de aplicativo.
 
-## 2. Problema identificado
+## 2. Problema e objetivos
 
-Muitos estudantes têm dificuldade para encontrar conteúdos de informática organizados em uma sequência clara e acessível. O projeto procura reunir os assuntos de Hardware e Software em um único ambiente, com acompanhamento do aprendizado.
+O projeto busca facilitar o acesso a conteúdos de informática organizados em uma sequência didática, reunindo Hardware e Software e recursos para acompanhar o aprendizado.
 
-## 3. Objetivos
+Objetivos:
+- Organizar os conteúdos em módulos e aulas.
+- Disponibilizar uma área de videoaula para os assuntos.
+- Permitir que o aluno acompanhe aulas concluídas.
+- Mostrar progresso geral e meta semanal.
+- Oferecer quizzes individuais de revisão por aula.
+- Registrar progresso e pontuação.
+- Disponibilizar painel administrativo para acompanhamento.
 
-### Objetivo geral
+## 3. Organização didática
 
-Desenvolver uma plataforma web de apoio ao aprendizado de conceitos fundamentais de Hardware e Software.
-
-### Objetivos específicos
-
-- Organizar os conteúdos em módulos e assuntos.
-- Disponibilizar uma área para videoaulas.
-- Permitir que o estudante acompanhe as aulas concluídas.
-- Apresentar o progresso geral e uma meta semanal de estudos.
-- Oferecer um quiz para praticar os conhecimentos.
-- Registrar informações de progresso e pontuação.
-- Disponibilizar uma área administrativa para acompanhamento dos dados dos alunos.
-
-## 4. Organização dos conteúdos
-
-O planejamento didático possui quatro módulos e 17 assuntos:
+O planejamento contém **4 módulos e 17 aulas**:
 
 | Módulo | Área | Conteúdos |
 |---|---|---|
@@ -49,204 +42,201 @@ O planejamento didático possui quatro módulos e 17 assuntos:
 | Software — Módulo 1 | Software | O que é software?; Sistemas operacionais; Arquivos e pastas; Instalação e atualização de programas |
 | Software — Módulo 2 | Software | Aplicativos e utilitários; Segurança digital; Antivírus e atualizações; Solução de problemas de software |
 
-**Situação dos conteúdos:** os módulos e seus assuntos estão cadastrados na aplicação. Os arquivos das videoaulas ainda precisam ser produzidos/adicionados. Enquanto isso, a área de vídeo apresenta um espaço reservado.
+Os módulos e assuntos estão definidos no código da aplicação. A área de videoaulas é preparada para exibir vídeos, mas os arquivos/links de aula precisam estar disponíveis para cada conteúdo.
 
-## 5. Funcionalidades do sistema
+## 4. Funcionalidades
 
-### 5.1 Área do estudante
+### 4.1 Área do estudante
+- **Início:** boas-vindas, atalhos para módulos, resumo de progresso e desempenho.
+- **Módulos:** navegação pelos módulos de Hardware e Software.
+- **Filtros e pesquisa:** localizar módulos e assuntos.
+- **Aulas:** acessar os assuntos e a área de videoaula.
+- **Quiz da aula:** quiz individual relacionado ao conteúdo de cada aula.
+- **Meu Progresso:** consultar aulas concluídas e avanço geral.
+- **Meta semanal:** acompanhar aulas concluídas na semana.
+- **Conta/perfil:** opções de conta, perfil e saída.
+- **Tema claro e escuro:** preferência visual disponível na aplicação.
 
-- **Início:** apresenta boas-vindas, acesso aos módulos, resumo do progresso e desempenho.
-- **Módulos:** lista os módulos e permite filtrar por Hardware, Software, andamento e conclusão.
-- **Pesquisa:** permite localizar módulos e assuntos pelo campo de pesquisa.
-- **Aulas:** apresenta os assuntos do módulo selecionado e a área reservada ao vídeo.
-- **Meu Progresso:** permite consultar o avanço registrado nas aulas.
-- **Avaliações (Quiz):** apresenta perguntas de múltipla escolha sobre Hardware e Software, com feedback e pontuação.
-- **Meta semanal:** acompanha a quantidade de aulas concluídas na semana, considerando a meta exibida no sistema.
-- **Perfil e conta:** reúne as opções de conta e saída do sistema.
-- **Tema claro/escuro:** permite alternar a aparência e guardar a preferência no navegador.
+### 4.2 Quizzes por aula e progresso
 
-### 5.2 Cadastro e autenticação
+Cada uma das **17 aulas** possui um quiz próprio com **3 perguntas** relacionadas ao tema da aula, totalizando 51 perguntas planejadas.
 
-O sistema utiliza o Supabase Auth para autenticar as contas. O estudante pode criar uma conta e entrar para acessar os recursos vinculados à sua sessão.
+Os quizzes oferecem correção automática, feedback/explicação das respostas e resultado. O quiz está integrado ao acompanhamento de progresso: a conclusão de uma aula depende da realização do quiz correspondente. Portanto, o progresso geral só pode atingir **100% quando os quizzes das 17 aulas estiverem concluídos**, além dos requisitos de conclusão definidos pela aplicação.
 
-A autenticação é necessária para associar o progresso à conta do estudante. A disponibilidade do cadastro e as regras de acesso devem ser conferidas nas configurações do projeto antes da divulgação pública.
+Os resultados dos quizzes e o progresso são utilizados para acompanhar o desempenho do estudante. O comportamento de refazer quiz e como os resultados são registrados deve ser conferido na versão em execução, pois pode sofrer alterações durante o desenvolvimento.
 
-### 5.3 Painel administrativo
+### 4.3 Cadastro e autenticação
 
-O painel fica no arquivo `H.S Bruno/admin.html` e é destinado a contas com permissão administrativa.
+A plataforma utiliza **Supabase Auth** para cadastro, login e gerenciamento da sessão. Os recursos associados ao estudante são vinculados à conta autenticada. A configuração de acesso/cadastro deve ser revisada no Supabase antes de disponibilizar o sistema ao público.
 
-Possui três áreas:
+### 4.4 Perfil do estudante
 
-- **Visão geral:** exibe totais de contas, alunos, aulas concluídas e média das pontuações, além de uma lista de alunos recentes.
-- **Alunos:** permite pesquisar contas por e-mail e consultar data de cadastro, aulas e módulos concluídos, pontuação e última atividade.
-- **Avaliações:** apresenta as pontuações registradas pelos alunos.
+O sistema possui recursos de conta e perfil. A página de conta é implementada em `account.js` e trabalha junto ao estado de autenticação e à interface principal.
 
-O painel verifica a sessão e a permissão administrativa antes de solicitar os dados. A consulta é realizada pela função de servidor `admin-dashboard`. A proteção dessa função e as políticas do banco precisam permanecer habilitadas.
+### 4.5 Painel administrativo
 
-O painel também possui alternância entre tema claro e escuro, compartilhando a preferência `hsbruno_theme` com a página principal no mesmo navegador.
+O painel administrativo é acessado pelo arquivo `H.S Bruno/admin.html` e é destinado a contas com papel/permissão administrativa.
 
-## 6. Tecnologias utilizadas
+As áreas incluem:
+- **Visão geral:** indicadores e resumo de estudantes/atividade.
+- **Alunos:** busca e consulta de informações de acompanhamento.
+- **Avaliações:** dados de resultados/pontuação.
 
-| Tecnologia | Utilização |
+O código do painel verifica a sessão e a autorização administrativa antes de carregar os dados. Os dados administrativos são obtidos por serviço de backend (Edge Function `admin-dashboard`). A proteção no servidor e as políticas de banco devem permanecer habilitadas; esconder o link no menu não é suficiente para proteger dados.
+
+## 5. Tecnologias
+
+| Tecnologia | Papel |
 |---|---|
-| HTML5 | Estrutura das páginas e componentes |
-| CSS3 | Estilos, layout e adaptação para diferentes telas |
-| JavaScript | Navegação, interações, quiz, progresso e lógica da aplicação |
-| Supabase Auth | Cadastro, login e gerenciamento de sessão |
-| Supabase Database | Armazenamento dos dados de progresso e pontuação |
-| Supabase Edge Functions | Consulta protegida de dados do painel administrativo |
-| Git e GitHub | Versionamento e armazenamento do código-fonte |
-| Vercel | Hospedagem e publicação do site |
-| Playwright | Testes automatizados de interface em navegadores |
+| HTML5 | Estrutura das páginas |
+| CSS3 | Estilo, layout, responsividade e temas |
+| JavaScript | Navegação, módulos, quizzes, progresso, conta e interações |
+| Supabase Auth | Cadastro, login e sessão |
+| Supabase Database | Persistência de dados de progresso/resultados |
+| Supabase Edge Functions | Endpoint de dados do painel administrativo |
+| Git / GitHub | Versionamento e hospedagem do código-fonte |
+| Vercel | Hospedagem/publicação web |
+| Playwright | Testes automatizados de navegador |
 
-A interface utiliza as fontes DM Sans e Manrope, carregadas pelo Google Fonts. A biblioteca cliente do Supabase é carregada pela CDN do jsDelivr.
+As fontes DM Sans e Manrope são carregadas pelo Google Fonts. O cliente Supabase JS é carregado via CDN do jsDelivr.
 
-## 7. Estrutura dos principais arquivos
+## 6. Estrutura do código principal
 
-A aplicação principal está na pasta `H.S Bruno/`.
+A aplicação do estudante está na pasta `H.S Bruno/`.
 
-| Arquivo ou pasta | Responsabilidade |
+| Arquivo | Responsabilidade |
 |---|---|
-| `index.html` | Estrutura da plataforma do estudante |
-| `style.css` | Aparência da plataforma principal e estilos dos temas |
-| `script.js` | Módulos, navegação, autenticação, quiz, progresso e interações |
+| `index.html` | Estrutura e telas da plataforma do estudante; inclui o contêiner de quiz da aula |
+| `style.css` | Estilos da interface principal e temas |
+| `charts.css` | Estilos relacionados a gráficos/visualizações |
+| `data.js` | Cliente Supabase, configuração e dados dos módulos/aulas |
+| `core.js` | Funções centrais, armazenamento local, tema, estado e funcionalidades comuns |
+| `learning.js` | Fluxo de aprendizagem, quiz individual, correção e resultado |
+| `account.js` | Autenticação, sessão, conta e perfil |
 | `admin.html` | Estrutura do painel administrativo |
-| `admin.css` | Estilos do painel administrativo |
-| `admin.js` | Autorização, consulta e exibição dos dados administrativos |
-| `videos/` | Local planejado para os arquivos das videoaulas |
-| `tests/` | Testes automatizados do projeto, na raiz do repositório |
+| `admin.css` | Estilos do painel |
+| `admin.js` | Lógica do painel, autorização e consultas administrativas |
+| `videos/` | Pasta destinada aos arquivos de videoaulas, quando utilizados |
 
-## 8. Dados e serviços
+Os scripts principais são carregados na página nesta sequência: cliente Supabase, `data.js`, `core.js`, `learning.js) e `account.js`. A sequência importa porque os scripts compartilham dados e funções.
 
-O projeto utiliza um serviço Supabase para autenticação e persistência de informações.
+## 7. Dados, armazenamento e serviços
 
-A tabela de progresso utilizada pela aplicação é `public.student_progress`. Ela relaciona os dados ao identificador da conta e armazena informações como módulos concluídos, aulas concluídas, pontuação do quiz, data de atualização e atividade semanal.
+O projeto utiliza Supabase para autenticação e persistência de dados online. A tabela de progresso documentada é `public.student_progress`, associada ao identificador da conta. Ela contém informações de progresso e pontuação, como aulas/módulos concluídos e atividade.
 
-A função `admin-dashboard` fornece os dados necessários ao painel administrativo. A função deve validar a permissão administrativa no servidor. Chaves secretas e a chave de serviço do Supabase nunca devem ser colocadas no código do navegador ou neste documento.
+O código também usa armazenamento do navegador (`localStorage`) para determinadas preferências e dados locais, incluindo a preferência de tema (`hsbruno_theme`) e chaves de progresso/quiz. Dados locais ficam no navegador e não devem ser considerados automaticamente sincronizados entre dispositivos. A sincronização de dados vinculados à conta depende da implementação e da disponibilidade do Supabase.
 
-A chave publicável usada pelo cliente web não substitui as regras de segurança. As políticas de Row Level Security (RLS), as permissões da função e as regras de autenticação precisam ser verificadas antes do lançamento público.
+O painel administrativo consulta uma Edge Function chamada `admin-dashboard`. A função deve validar o papel/permissão administrativa no servidor.
 
-## 9. Como acessar e utilizar
+**Segurança:** a chave publicável usada pelo cliente web não é uma chave secreta, mas as políticas RLS, permissões e validações do backend são essenciais. Nunca incluir service-role keys, tokens privados ou segredos em arquivos front-end ou na documentação.
 
-### 9.1 Acessar a plataforma
+## 8. Uso da plataforma
 
-1. Abra o navegador no computador ou celular.
-2. Acesse https://h-s-bruno.vercel.app.
-3. Crie uma conta ou entre com uma conta existente, conforme as opções disponíveis.
-4. Navegue pelo menu para abrir os módulos, o progresso ou as avaliações.
+### 8.1 Acessar
+1. Abra https://h-s-bruno.vercel.app em um navegador.
+2. Crie uma conta ou entre com uma conta existente, se o cadastro estiver habilitado.
+3. Use a navegação para abrir módulos, aulas, progresso e avaliações.
 
-### 9.2 Estudar um módulo
+### 8.2 Estudar uma aula
+1. Abra a área de módulos.
+2. Escolha um módulo.
+3. Selecione a aula/assunto.
+4. Estude o material e assista ao vídeo, quando disponível.
+5. Responda ao quiz daquela aula.
+6. Consulte a correção e o feedback; a conclusão da aula é integrada ao quiz e ao progresso.
 
-1. Abra **Módulos**.
-2. Escolha um módulo de Hardware ou Software.
-3. Selecione o assunto desejado.
-4. Consulte a área de conteúdo. Quando a videoaula correspondente for adicionada, ela será exibida nessa área.
-5. Utilize a opção de conclusão disponível para registrar o avanço.
+### 8.3 Acompanhar o progresso
+Acesse **Meu Progresso** para ver as aulas concluídas e o percentual geral. O sistema utiliza 17 aulas como total do curso. Para alcançar 100%, os quizzes de todas as aulas precisam ser concluídos conforme as regras da aplicação.
 
-### 9.3 Responder ao quiz
+### 8.4 Painel administrativo
+1. Entre com uma conta que possua permissão de administrador.
+2. Acesse `/admin.html`.
+3. Se a conta estiver autorizada, o painel apresenta os dados disponíveis.
+4. Navegue entre visão geral, alunos e avaliações.
+5. Use o controle de tema para alternar entre claro e escuro.
+6. Encerre a sessão usando a opção de sair.
 
-1. Abra **Avaliações**.
-2. Leia a pergunta apresentada.
-3. Escolha uma alternativa.
-4. Utilize os controles de navegação para avançar ou voltar.
-5. Consulte o feedback e a pontuação apresentada pelo sistema.
+O endereço da página administrativa não concede permissão por si só.
 
-### 9.4 Acessar o painel administrativo
+## 9. Executar localmente
 
-1. Entre primeiro na plataforma com uma conta autorizada.
-2. Abra a página administrativa em `/admin.html`.
-3. Se a conta possuir permissão administrativa, o painel carregará os indicadores e as informações disponíveis.
-4. Utilize o menu lateral para alternar entre visão geral, alunos e avaliações.
-5. Use o botão de tema para alternar entre modo claro e escuro.
-6. Utilize **Sair** para encerrar a sessão.
-
-O endereço do painel não concede permissão por si só. Somente uma conta autorizada deve conseguir consultar os dados administrativos.
-
-## 10. Como executar o projeto localmente
-
-1. Instale o Git e o Node.js em uma versão LTS.
-2. Faça uma cópia do repositório:
+1. Instale Git e Node.js (versão LTS recomendada).
+2. Clone o repositório:
    ```bash
    git clone https://github.com/dudewzz/H.S-Bruno.git
    ```
-3. Entre na pasta do projeto:
+3. Entre na pasta:
    ```bash
    cd H.S-Bruno
    ```
-4. Abra a pasta no Visual Studio Code.
-5. Inicie um servidor local para servir os arquivos da pasta `H.S Bruno/`. Pode ser utilizada a extensão Live Server.
-6. Abra no navegador o endereço local informado pelo servidor.
+4. Abra o diretório no Visual Studio Code.
+5. Sirva os arquivos da pasta `H.S Bruno/` usando um servidor local, como a extensão Live Server.
+6. Abra no navegador o endereço local fornecido.
 
-A aplicação depende de conexão com a internet para carregar o Supabase e recursos externos. As operações de autenticação e persistência dependem da disponibilidade e configuração do projeto Supabase.
+A plataforma requer internet para o Supabase e recursos externos. Cadastro, login e dados online dependem da configuração e disponibilidade dos serviços.
 
-## 11. Testes automatizados
+## 10. Testes automatizados
 
-O projeto possui testes automatizados com Playwright. Na configuração atual, os testes são executados nos projetos Chromium, Firefox e WebKit.
+O repositório possui configuração de testes com Playwright, incluindo execução em Chromium, Firefox e WebKit.
 
-Para executar os testes na raiz do repositório:
-
+Comandos (na raiz do repositório):
 ```bash
 npx playwright test
-```
-
-Para abrir o relatório HTML:
-
-```bash
 npx playwright show-report
 ```
 
-**Registro de execução informado durante o desenvolvimento:** 21 testes aprovados. Esse resultado corresponde à execução realizada naquele momento e não significa que todos os recursos, integrações, contas ou dispositivos tenham sido testados.
+O histórico da documentação registra uma execução com **21 testes aprovados**. Esse número é um resultado histórico da execução naquela ocasião, não uma garantia do estado atual. Antes de uma apresentação ou entrega, executar novamente os testes e registrar o resultado atual.
 
-## 12. Publicação e atualização
+A cobertura de testes não equivale a uma auditoria completa de segurança, integração com Supabase ou validação em dispositivos físicos.
 
-O código-fonte é mantido no GitHub e o projeto está configurado para publicação pela Vercel. Quando a integração estiver ativa, alterações enviadas à branch principal podem iniciar uma nova publicação automaticamente.
+## 11. Versionamento e publicação
 
-Para atualizar uma cópia local com as alterações do repositório:
+O código é versionado no GitHub e a publicação é configurada pela Vercel. A automação de deploy pode publicar mudanças conforme a configuração da branch e do projeto de hospedagem.
 
+Para atualizar a cópia local:
 ```bash
 git pull
 ```
 
-A publicação deve ser conferida no painel da Vercel e testada pelo endereço público após cada atualização importante.
+Após publicar, conferir o deploy na Vercel e testar o endereço público, especialmente autenticação, quizzes, progresso e painel.
 
-## 13. Requisitos e limitações atuais
+## 12. Limitações e pendências
 
-- Navegador moderno e conexão com a internet.
-- Cadastro e login dependem da configuração do Supabase Auth.
-- O progresso sincronizado depende do acesso ao Supabase.
-- As videoaulas ainda precisam ser adicionadas.
-- O conteúdo textual completo de cada aula deve ser preparado pela equipe.
-- O funcionamento em celulares deve ser conferido em aparelhos e tamanhos de tela diferentes.
-- O painel administrativo exige uma conta com permissão específica.
-- O sistema não deve ser divulgado amplamente antes da revisão das regras de acesso, RLS, função administrativa e privacidade.
+- Revisar e confirmar a disponibilidade de todas as videoaulas.
+- Finalizar/revisar os materiais textuais de todas as aulas.
+- Executar novamente a suíte de testes e atualizar o resultado documentado.
+- Validar cadastro, login, recuperação/estado de sessão e sincronização online.
+- Conferir os quizzes individualmente (17 quizzes, 3 perguntas cada).
+- Testar a experiência em diferentes telas e dispositivos móveis.
+- Revisar RLS, permissões do painel e Edge Function.
+- Finalizar as informações de privacidade e orientar os usuários sobre os dados coletados.
 
-## 14. Segurança e privacidade
+## 13. Segurança e privacidade
 
-Como a plataforma pode ser utilizada por estudantes, inclusive menores de idade, a equipe responsável deve:
+Como o sistema pode ser utilizado por estudantes, inclusive menores de idade, a equipe deve:
+- Explicar quais dados são coletados e por quê.
+- Coletar somente os dados necessários.
+- Restringir acesso aos dados administrativos.
+- Garantir que cada estudante possa consultar/alterar apenas os próprios dados, conforme políticas do backend.
+- Revisar políticas RLS e a Edge Function administrativa.
+- Não versionar senhas, tokens ou chaves secretas.
+- Definir canal de contato para questões sobre dados.
 
-- Informar de forma clara quais dados são coletados e para qual finalidade.
-- Coletar somente os dados necessários ao funcionamento.
-- Restringir o acesso aos dados administrativos.
-- Garantir que cada estudante só possa consultar e alterar os próprios dados de progresso.
-- Revisar as políticas RLS e a função administrativa.
-- Não publicar senhas, tokens ou chaves secretas no repositório.
-- Definir um canal de contato para dúvidas e solicitações relacionadas aos dados.
+Esta documentação descreve o projeto e não substitui política de privacidade ou auditoria de segurança.
 
-Este documento descreve o funcionamento técnico observado no projeto; ele não substitui uma política de privacidade nem uma auditoria de segurança.
+## 14. Melhorias previstas
 
-## 15. Melhorias previstas
+- Inserir e validar as videoaulas e materiais de cada módulo.
+- Verificar os 17 quizzes e seus feedbacks.
+- Reexecutar os testes automatizados e documentar resultados atuais.
+- Testar experiência móvel e acessibilidade.
+- Revisar segurança do banco, autenticação e painel.
+- Completar a documentação de privacidade.
 
-- Produzir e inserir as videoaulas dos quatro módulos.
-- Preparar os materiais de apoio de cada assunto.
-- Validar o cadastro, login, recuperação de sessão e sincronização de progresso na versão publicada.
-- Testar a experiência em celulares.
-- Revisar as regras de segurança do banco e do painel administrativo.
-- Finalizar as informações de privacidade e orientações aos usuários.
+## 15. Histórico de documentação
+
+- **22/11/2026:** revisão da documentação para refletir a estrutura atual dos arquivos JavaScript separados (`data.js`, `core.js`, `learning.js`, `account.js`), quizzes individuais por aula, integração dos quizzes com o progresso e total de 17 aulas (51 perguntas planejadas). A atualização também esclarece armazenamento local versus dados online e diferencia resultado histórico de testes de verificação atual.
 
 ## 16. Considerações finais
 
-O H.S. Bruno reúne uma estrutura web para apoiar o ensino introdutório de Hardware e Software. A plataforma já possui navegação por módulos, recursos de acompanhamento, quiz e painel administrativo. A conclusão do projeto depende da inclusão dos conteúdos didáticos e da validação final de publicação, segurança, acessibilidade e experiência em dispositivos móveis.
-
----
-
-**Documento de referência do projeto H.S. Bruno.**
+O H.S. Bruno organiza uma plataforma de apoio ao ensino introdutório de Hardware e Software. A documentação deve acompanhar as alterações reais do código e diferenciar funcionalidades implementadas, dependências externas, itens planejados e resultados de testes que foram efetivamente executados.
