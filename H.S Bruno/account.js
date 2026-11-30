@@ -155,49 +155,19 @@ function configurarPerfilAluno() {
     });
 }
 
-/* Migração dos quizzes cujo conteúdo foi reorganizado no curso de Software. */
-function migrarQuizzesSoftwareLegados(resultados) {
-    const idsAtualizados = ["software-1-aula-1", "software-1-aula-2", "software-2-aula-2"];
-    const migrados = [];
-    idsAtualizados.forEach(id => {
-        const registro = resultados[id];
-        if (registro && registro.contentVersion !== 2 && !registro.refazendo) {
-            const tentativasLegadas = Array.isArray(registro.tentativas) && registro.tentativas.length
-                ? registro.tentativas.map(tentativa => ({ ...tentativa, legacyContentVersion: 1 }))
-                : [{ ...registro, legacyContentVersion: 1 }];
-            resultados[id] = { ...registro, tentativas: tentativasLegadas, refazendo: true, legacyContentVersion: 1 };
-            migrados.push(id);
-        }
-    });
-    return migrados;
-}
-
 async function carregarProgressoDaConta(){
  const idsValidos=modulos.flatMap(m=>m.aulas.map((_,i)=>idDaAula(m,i)));
  concluidos=[];aulasConcluidas=[];atividadesSemanais=[];pontuacaoAtual=null;
  videosAssistidos=[...new Set(lerVideosAssistidos().filter(id=>idsValidos.includes(id)))];salvarVideosAssistidos(videosAssistidos);
  resultadosDesafios={};historicoDesafios=[];historicoQuizGeral=lerHistoricoQuizGeral();
- const resultadosLocais=lerResultadosQuizzes();
- const migracoesLocais=migrarQuizzesSoftwareLegados(resultadosLocais);
- if(migracoesLocais.length){
-  try{localStorage.setItem(chaveQuizzesDoUsuario(),JSON.stringify(resultadosLocais));}catch(_){}
-  videosAssistidos=videosAssistidos.filter(id=>!migracoesLocais.includes(id));salvarVideosAssistidos(videosAssistidos);
- }
  if(!sessaoAtual){atualizarResumo();return;}
  const {data,error}=await supabaseClient.from("student_progress").select("completed_lessons,quiz_score,weekly_activity,lesson_quiz_results,challenge_results,challenge_history,general_quiz_history").eq("user_id",sessaoAtual.user.id).maybeSingle();
  if(error){console.error("Erro ao carregar progresso:",error);mostrarToast("Não foi possível carregar seu progresso.");atualizarResumo();return;}
  const remoteQuizResults=data?.lesson_quiz_results&&typeof data.lesson_quiz_results==="object"?data.lesson_quiz_results:{};
  const localQuizResults=lerResultadosQuizzes();
  const mergedQuizResults={...remoteQuizResults,...localQuizResults};
- const migracoesRemotas=migrarQuizzesSoftwareLegados(mergedQuizResults);
  try{localStorage.setItem(chaveQuizzesDoUsuario(),JSON.stringify(mergedQuizResults));}catch(_){}
- if(Object.keys(mergedQuizResults).length){
-  const syncQuizzes=()=>sincronizarQuizzesAulaComBanco().catch(erro=>console.warn("Falha ao sincronizar histórico de quizzes:",erro));
-  if(migracoesLocais.length||migracoesRemotas.length)await syncQuizzes();else syncQuizzes();
- }
- if(migracoesRemotas.length){
-  videosAssistidos=videosAssistidos.filter(id=>!migracoesRemotas.includes(id));salvarVideosAssistidos(videosAssistidos);
- }
+ if(Object.keys(mergedQuizResults).length)sincronizarQuizzesAulaComBanco().catch(erro=>console.warn("Falha ao sincronizar histórico de quizzes:",erro));
  const remoteChallenges=data?.challenge_results&&typeof data.challenge_results==="object"?data.challenge_results:{};
  const saved=lerDesafiosSalvos();
  resultadosDesafios={...remoteChallenges,...(saved.resultados||{})};
@@ -210,11 +180,6 @@ async function carregarProgressoDaConta(){
   aulasConcluidas=Array.isArray(data.completed_lessons)?[...new Set(data.completed_lessons.filter(id=>idsValidos.includes(id)&&results[id]&&!results[id].refazendo))]:[];
   videosAssistidos=[...new Set([...videosAssistidos,...aulasConcluidas])];salvarVideosAssistidos(videosAssistidos);
   pontuacaoAtual=data.quiz_score??null;
-  if(migracoesLocais.length||migracoesRemotas.length){
-   const modulesDone=modulos.filter(m=>moduloCompleto(m)).map(m=>m.id);
-   const {error:progressSync}=await supabaseClient.from("student_progress").upsert({user_id:sessaoAtual.user.id,completed_lessons:aulasConcluidas,completed_modules:modulesDone,updated_at:new Date().toISOString()},{onConflict:"user_id"});
-   if(progressSync)console.warn("Não foi possível atualizar o progresso após a revisão do conteúdo.",progressSync);
-  }
  }
  const remote=normalizarAtividadesSemanais(data?.weekly_activity),local=normalizarAtividadesSemanais(lerAtividadeSemanalLocal());
  atividadesSemanais=normalizarAtividadesSemanais([...remote,...local]);
@@ -519,8 +484,7 @@ function abrirDesafio(moduleId,refazer=false){
 
 function renderizarHistorico(){
 const resultados=lerResultadosQuizzes(),quizCount=quantidadeQuizzesConcluidos(),challengeCount=quantidadeDesafiosConcluidos(),generalCount=historicoQuizGeral.length,notes=[];
-const idsAtivos=new Set(modulos.flatMap(m=>m.aulas.map((_,i)=>idDaAula(m,i))));
-Object.entries(resultados).filter(([id])=>idsAtivos.has(id)).forEach(([,r])=>{
+Object.values(resultados).forEach(r=>{
  const tentativas=Array.isArray(r.tentativas)&&r.tentativas.length?r.tentativas:[r];
  tentativas.forEach(t=>notes.push(Math.round((Number(t.score)||0)/3*100)));
 });
@@ -528,12 +492,12 @@ historicoQuizGeral.forEach(r=>notes.push(Number(r.score)||0));
 historicoDesafios.forEach(r=>notes.push(Math.round((Number(r.score)||0)/3*100)));
 const avg=notes.length?Math.round(notes.reduce((a,b)=>a+b,0)/notes.length):null;
 const q=document.getElementById("historyLessonQuizzes"),d=document.getElementById("historyChallenges"),g=document.getElementById("historyGeneralAttempts"),a=document.getElementById("historyAverage");
-if(q)q.textContent=quizCount+"/13";if(d)d.textContent=challengeCount+"/4";if(g)g.textContent=generalCount;if(a)a.textContent=avg===null?"—":avg+"%";
+if(q)q.textContent=quizCount+"/17";if(d)d.textContent=challengeCount+"/4";if(g)g.textContent=generalCount;if(a)a.textContent=avg===null?"—":avg+"%";
 const container=document.getElementById("historyActivities");if(!container)return;container.replaceChildren();const entries=[];
 Object.entries(resultados).forEach(([id,r])=>{
  const lesson=buscarAulaId(id);if(!lesson)return;
  const tentativas=Array.isArray(r.tentativas)&&r.tentativas.length?r.tentativas:[r];
- tentativas.forEach((attempt,index)=>entries.push({type:attempt.legacyContentVersion?"Quiz de conteúdo anterior":index===tentativas.length-1?"Quiz da aula":"Tentativa anterior",title:lesson.nome,details:lesson.module.titulo+(attempt.legacyContentVersion?" · versão anterior do conteúdo":""),date:attempt.data||r.data,score:Math.round((Number(attempt.score)||0)/3*100)}));
+ tentativas.forEach((attempt,index)=>entries.push({type:index===tentativas.length-1?"Quiz da aula":"Tentativa anterior",title:lesson.nome,details:lesson.module.titulo,date:attempt.data||r.data,score:Math.round((Number(attempt.score)||0)/3*100)}));
 });
 historicoQuizGeral.forEach(r=>entries.push({type:"Quiz geral",title:"Avaliação geral",details:"Hardware e Software",date:r.data,score:r.score}));
 historicoDesafios.forEach(r=>{const module=modulos.find(m=>m.id===r.moduleId);entries.push({type:"Desafio prático",title:module?.titulo||"Desafio",details:"Tentativa registrada",date:r.data,score:Math.round((Number(r.score)||0)/3*100)});});
@@ -545,7 +509,7 @@ function renderizarGraficosHistorico(entries,quizCount,challengeCount){
 const evolution=document.getElementById("historyEvolutionChart"),lessons=document.getElementById("historyLessonChart"),activities=document.getElementById("historyActivityChart");if(!evolution||!lessons||!activities)return;
 const scores=entries.filter(e=>typeof e.score==="number"&&!Number.isNaN(e.score)).sort((a,b)=>new Date(a.date)-new Date(b.date)).slice(-8);evolution.replaceChildren();
 if(scores.length){const bars=document.createElement("div");bars.className="history-evolution-bars";scores.forEach(e=>{const item=document.createElement("div");item.className="history-evolution-item";const bar=document.createElement("div");bar.className="history-evolution-bar-wrap";const fill=document.createElement("div");fill.className="history-evolution-bar";fill.style.height=Math.max(5,Math.min(100,e.score))+"%";fill.title=e.score+"%";const val=document.createElement("span");val.className="history-evolution-value";val.textContent=e.score+"%";fill.appendChild(val);bar.appendChild(fill);const label=document.createElement("small");label.textContent=e.date?new Date(e.date).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"—";fill.title=(e.title||"Avaliação")+" · "+e.score+"% · "+(e.date?new Date(e.date).toLocaleString("pt-BR"):"data indisponível");item.append(bar,label);bars.appendChild(item);});evolution.appendChild(bars);const legend=document.createElement("div");legend.className="history-chart-legend";legend.textContent="Últimas "+scores.length+" avaliações registradas";evolution.appendChild(legend);}else{const empty=document.createElement("p");empty.className="history-chart-empty";empty.textContent="Conclua quizzes ou desafios para ver sua evolução.";evolution.appendChild(empty);}
-lessons.replaceChildren();const completed=Math.max(0,Math.min(13,quizCount)),pct=Math.round(completed/13*100);const ring=document.createElement("div");ring.className="history-lesson-ring";ring.style.background="conic-gradient(#1765ed "+pct+"%, #e8eefb 0)";const center=document.createElement("div");center.className="history-lesson-ring-center";center.innerHTML="<strong>"+completed+"/13</strong><small>quizzes</small>";ring.appendChild(center);const info=document.createElement("div");info.className="history-lesson-legend";const done=document.createElement("span");done.className="history-legend-dot done";done.textContent="Concluídas · "+completed;const pending=document.createElement("span");pending.className="history-legend-dot pending";pending.textContent="Pendentes · "+(13-completed);info.append(done,pending);lessons.append(ring,info);
+lessons.replaceChildren();const completed=Math.max(0,Math.min(17,quizCount)),pct=Math.round(completed/17*100);const ring=document.createElement("div");ring.className="history-lesson-ring";ring.style.background="conic-gradient(#1765ed "+pct+"%, #e8eefb 0)";const center=document.createElement("div");center.className="history-lesson-ring-center";center.innerHTML="<strong>"+completed+"/17</strong><small>quizzes</small>";ring.appendChild(center);const info=document.createElement("div");info.className="history-lesson-legend";const done=document.createElement("span");done.className="history-legend-dot done";done.textContent="Concluídas · "+completed;const pending=document.createElement("span");pending.className="history-legend-dot pending";pending.textContent="Pendentes · "+(17-completed);info.append(done,pending);lessons.append(ring,info);
 activities.replaceChildren();const quizTotal=entries.filter(e=>e.type.includes("Quiz")).length,challengeTotal=entries.filter(e=>e.type.includes("Desafio")).length,generalTotal=entries.filter(e=>e.type.includes("geral")).length,total=quizTotal+challengeTotal+generalTotal;[{label:"Quizzes das aulas",count:quizTotal,color:"blue"},{label:"Desafios",count:challengeTotal,color:"purple"},{label:"Quiz geral",count:generalTotal,color:"green"}].forEach(item=>{const row=document.createElement("div");row.className="history-activity-bar-row"+(item.count===0?" is-zero":"");const label=document.createElement("span");label.textContent=item.label;const track=document.createElement("div");track.className="history-activity-bar-track";const fill=document.createElement("div");fill.className="history-activity-bar-fill "+item.color;fill.style.width=(total?item.count/total*100:0)+"%";track.appendChild(fill);const count=document.createElement("strong");count.textContent=item.count;if(item.count===0)track.hidden=true;row.append(label,track,count);activities.appendChild(row);});const foot=document.createElement("small");foot.className="history-chart-legend";foot.textContent="Total de registros: "+total;activities.appendChild(foot);
 }
 /* ===== 18. Utilitários de identificação de aulas ===== */
