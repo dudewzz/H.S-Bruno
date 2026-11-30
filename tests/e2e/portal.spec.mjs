@@ -112,6 +112,7 @@ test("áreas de quiz geral, desafios, progresso e histórico abrem sem quebrar",
     await expect(page.locator(`#${section}`)).toHaveClass(/active/);
   }
   await expect(page.locator("#challengeModules .challenge-card")).toHaveCount(4);
+  await page.locator('button[data-page="historico"]').click();
   await expect(page.locator("#historyEvolutionChart")).toBeVisible();
 });
 
