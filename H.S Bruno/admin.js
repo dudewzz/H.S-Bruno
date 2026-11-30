@@ -12,6 +12,7 @@ const MODULES = [
 ];
 const ACTIVE_LESSON_IDS = new Set(MODULES.flatMap(m=>m.lessons.map((_,i)=>m.id+"-aula-"+(i+1))));
 const completedLessonCount = user => (user.completed_lessons||[]).filter(id=>ACTIVE_LESSON_IDS.has(id)).length;
+const completedModuleCount = user => MODULES.filter(m=>m.lessons.every((_,i)=>(user.completed_lessons||[]).includes(m.id+"-aula-"+(i+1)))&&Boolean(user.challenge_results?.[m.id]?.completed)).length;
 let students = [];
 let realtimeChannel = null;
 let refreshTimer = null;
@@ -71,7 +72,7 @@ function renderActivitySummary(){
 function renderStudents(){
  const term=byId("studentSearch").value.trim().toLowerCase(),filtered=students.filter(u=>(u.email||"").toLowerCase().includes(term));
  byId("studentCount").textContent=filtered.length+" aluno(s)";
- byId("studentsTable").innerHTML=filtered.length?filtered.map(u=>{const q=quizStats(u);return `<tr><td class="student-email">${escapeHtml(u.email)}</td><td>${formatDate(u.created_at)}</td><td>${completedLessonCount(u)}/${TOTAL_LESSONS}</td><td>${q.completed}/${TOTAL_LESSONS}</td><td>${q.average===null?"—":q.average+"%"}</td><td>${challengeCount(u)}/4</td><td>${u.completed_modules?.length||0}/4</td><td>${formatDate(u.updated_at)}</td></tr>`}).join(""):'<tr><td colspan="8" class="empty">Nenhum aluno encontrado.</td></tr>'
+ byId("studentsTable").innerHTML=filtered.length?filtered.map(u=>{const q=quizStats(u);return `<tr><td class="student-email">${escapeHtml(u.email)}</td><td>${formatDate(u.created_at)}</td><td>${completedLessonCount(u)}/${TOTAL_LESSONS}</td><td>${q.completed}/${TOTAL_LESSONS}</td><td>${q.average===null?"—":q.average+"%"}</td><td>${challengeCount(u)}/4</td><td>${completedModuleCount(u)}/4</td><td>${formatDate(u.updated_at)}</td></tr>`}).join(""):'<tr><td colspan="8" class="empty">Nenhum aluno encontrado.</td></tr>'
 }
 function renderAssessments(){
  const rows=students.flatMap(u=>MODULES.flatMap(m=>m.lessons.map((lesson,index)=>{const id=m.id+"-aula-"+(index+1),r=getQuizResults(u)[id];if(!r||r.refazendo)return null;const attempts=quizAttempts(r),scores=attempts.map(a=>scorePercent(a.score));return{email:u.email,lesson,module:m.title,attempts,scores,date:r.data||attempts.at(-1)?.data}}))).filter(Boolean);
