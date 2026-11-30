@@ -162,7 +162,10 @@ function migrarQuizzesSoftwareLegados(resultados) {
     idsAtualizados.forEach(id => {
         const registro = resultados[id];
         if (registro && registro.contentVersion !== 2 && !registro.refazendo) {
-            resultados[id] = { ...registro, refazendo: true, legacyContentVersion: 1 };
+            const tentativasLegadas = Array.isArray(registro.tentativas) && registro.tentativas.length
+                ? registro.tentativas.map(tentativa => ({ ...tentativa, legacyContentVersion: 1 }))
+                : [{ ...registro, legacyContentVersion: 1 }];
+            resultados[id] = { ...registro, tentativas: tentativasLegadas, refazendo: true, legacyContentVersion: 1 };
             migrados.push(id);
         }
     });
@@ -188,7 +191,10 @@ async function carregarProgressoDaConta(){
  const mergedQuizResults={...remoteQuizResults,...localQuizResults};
  const migracoesRemotas=migrarQuizzesSoftwareLegados(mergedQuizResults);
  try{localStorage.setItem(chaveQuizzesDoUsuario(),JSON.stringify(mergedQuizResults));}catch(_){}
- if(Object.keys(mergedQuizResults).length)sincronizarQuizzesAulaComBanco().catch(erro=>console.warn("Falha ao sincronizar histórico de quizzes:",erro));
+ if(Object.keys(mergedQuizResults).length){
+  const syncQuizzes=()=>sincronizarQuizzesAulaComBanco().catch(erro=>console.warn("Falha ao sincronizar histórico de quizzes:",erro));
+  if(migracoesLocais.length||migracoesRemotas.length)await syncQuizzes();else syncQuizzes();
+ }
  if(migracoesRemotas.length){
   videosAssistidos=videosAssistidos.filter(id=>!migracoesRemotas.includes(id));salvarVideosAssistidos(videosAssistidos);
  }
@@ -527,7 +533,7 @@ const container=document.getElementById("historyActivities");if(!container)retur
 Object.entries(resultados).forEach(([id,r])=>{
  const lesson=buscarAulaId(id);if(!lesson)return;
  const tentativas=Array.isArray(r.tentativas)&&r.tentativas.length?r.tentativas:[r];
- tentativas.forEach((attempt,index)=>entries.push({type:index===tentativas.length-1?"Quiz da aula":"Tentativa anterior",title:lesson.nome,details:lesson.module.titulo,date:attempt.data||r.data,score:Math.round((Number(attempt.score)||0)/3*100)}));
+ tentativas.forEach((attempt,index)=>entries.push({type:attempt.legacyContentVersion?"Quiz de conteúdo anterior":index===tentativas.length-1?"Quiz da aula":"Tentativa anterior",title:lesson.nome,details:lesson.module.titulo+(attempt.legacyContentVersion?" · versão anterior do conteúdo":""),date:attempt.data||r.data,score:Math.round((Number(attempt.score)||0)/3*100)}));
 });
 historicoQuizGeral.forEach(r=>entries.push({type:"Quiz geral",title:"Avaliação geral",details:"Hardware e Software",date:r.data,score:r.score}));
 historicoDesafios.forEach(r=>{const module=modulos.find(m=>m.id===r.moduleId);entries.push({type:"Desafio prático",title:module?.titulo||"Desafio",details:"Tentativa registrada",date:r.data,score:Math.round((Number(r.score)||0)/3*100)});});
