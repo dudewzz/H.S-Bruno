@@ -3,16 +3,13 @@
 const SUPABASE_URL = "https://iivvqoipxeuyatatzkmt.supabase.co";
 const SUPABASE_KEY = "sb_publishable_a4z_om77FoLDDkLsRlEJ9A_1zYFOLRG";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const TOTAL_LESSONS = 13;
+const TOTAL_LESSONS = 17;
 const MODULES = [
   {id:"hardware-1",title:"Hardware · Módulo 1",lessons:["Introdução ao hardware","Memória RAM","Armazenamento","Placa-mãe","Processador"]},
   {id:"hardware-2",title:"Hardware · Módulo 2",lessons:["Ferramentas e segurança","Montagem do computador","Limpeza preventiva","Diagnóstico de falhas"]},
-  {id:"software-1",title:"Software · Módulo 1",lessons:["Fundamentos de software e sistemas operacionais","Arquivos, pastas e gerenciamento de programas"]},
-  {id:"software-2",title:"Software · Módulo 2",lessons:["Aplicativos e utilitários","Segurança digital e solução de problemas"]}
+  {id:"software-1",title:"Software · Módulo 1",lessons:["O que é software?","Sistemas operacionais","Arquivos e pastas","Instalação e atualização de programas"]},
+  {id:"software-2",title:"Software · Módulo 2",lessons:["Aplicativos e utilitários","Segurança digital","Antivírus e atualizações","Solução de problemas de software"]}
 ];
-const ACTIVE_LESSON_IDS = new Set(MODULES.flatMap(m=>m.lessons.map((_,i)=>m.id+"-aula-"+(i+1))));
-const completedLessonCount = user => (user.completed_lessons||[]).filter(id=>ACTIVE_LESSON_IDS.has(id)).length;
-const completedModuleCount = user => MODULES.filter(m=>m.lessons.every((_,i)=>(user.completed_lessons||[]).includes(m.id+"-aula-"+(i+1)))&&Boolean(user.challenge_results?.[m.id]?.completed)).length;
 let students = [];
 let realtimeChannel = null;
 let refreshTimer = null;
@@ -30,9 +27,9 @@ const formatDate=value=>value?new Date(value).toLocaleString("pt-BR",{dateStyle:
 const scorePercent=score=>Math.round((Number(score)||0)/3*100);
 function getQuizResults(user){return user.lesson_quiz_results&&typeof user.lesson_quiz_results==="object"?user.lesson_quiz_results:{}}
 function quizAttempts(result){return Array.isArray(result?.tentativas)&&result.tentativas.length?result.tentativas:[...(result?.data?[{score:result.score,data:result.data}]:[])]}
-function quizStats(user){const results=getQuizResults(user),records=Object.entries(results).filter(([id,r])=>ACTIVE_LESSON_IDS.has(id)&&r&&!r.refazendo);const attempts=records.flatMap(([,r])=>quizAttempts(r));const scores=attempts.map(a=>scorePercent(a.score)).filter(Number.isFinite);return{completed:records.length,attempts:attempts.length,average:scores.length?Math.round(scores.reduce((s,n)=>s+n,0)/scores.length):null,results}}
+function quizStats(user){const results=getQuizResults(user),records=Object.values(results).filter(r=>r&&!r.refazendo);const attempts=records.flatMap(r=>quizAttempts(r));const scores=attempts.map(a=>scorePercent(a.score)).filter(Number.isFinite);return{completed:records.length,attempts:attempts.length,average:scores.length?Math.round(scores.reduce((s,n)=>s+n,0)/scores.length):null,results}}
 function challengeCount(user){const values=user.challenge_results||{};return Object.values(values).filter(v=>v&&v.completed).length}
-function moduleQuizStats(users,module){const validIds=new Set(module.lessons.map((_,i)=>module.id+"-aula-"+(i+1))),quizRows=users.flatMap(u=>Object.entries(getQuizResults(u)).filter(([id,r])=>validIds.has(id)&&r&&!r.refazendo).map(([id,r])=>({id,r,user:u})));const attempts=quizRows.flatMap(({r})=>quizAttempts(r));const scores=attempts.map(a=>scorePercent(a.score));return{completed:quizRows.length,average:scores.length?Math.round(scores.reduce((s,n)=>s+n,0)/scores.length):null}}
+function moduleQuizStats(users,module){const prefix=module.id+"-aula-",quizRows=users.flatMap(u=>Object.entries(getQuizResults(u)).filter(([id,r])=>id.startsWith(prefix)&&r&&!r.refazendo).map(([id,r])=>({id,r,user:u})));const attempts=quizRows.flatMap(({r})=>quizAttempts(r));const scores=attempts.map(a=>scorePercent(a.score));return{completed:quizRows.length,average:scores.length?Math.round(scores.reduce((s,n)=>s+n,0)/scores.length):null}}
 function showError(message){byId("loading").hidden=true;byId("errorBox").textContent=message;byId("errorBox").hidden=false}
 async function carregarPainel({quiet=false}={}){
   if(!quiet){byId("loading").hidden=false;byId("errorBox").hidden=true}
@@ -50,14 +47,14 @@ async function carregarPainel({quiet=false}={}){
   return true
 }
 function renderDashboard(allUsers){
-  const lessons=students.reduce((s,u)=>s+completedLessonCount(u),0);
-  const quizData=students.map(quizStats),lessonQuizCount=quizData.reduce((s,q)=>s+q.completed,0),generalQuizAttempts=students.flatMap(u=>Array.isArray(u.general_quiz_history)?u.general_quiz_history:[]),totalCompleted=lessonQuizCount+generalQuizAttempts.length,allScores=[...quizData.flatMap(q=>Object.entries(q.results).filter(([id,r])=>ACTIVE_LESSON_IDS.has(id)&&r&&!r.refazendo).flatMap(([,r])=>quizAttempts(r).map(a=>scorePercent(a.score)))),...generalQuizAttempts.map(a=>Number(a.score)).filter(Number.isFinite)];
+  const lessons=students.reduce((s,u)=>s+(u.completed_lessons?.length||0),0);
+  const quizData=students.map(quizStats),lessonQuizCount=quizData.reduce((s,q)=>s+q.completed,0),generalQuizAttempts=students.flatMap(u=>Array.isArray(u.general_quiz_history)?u.general_quiz_history:[]),totalCompleted=lessonQuizCount+generalQuizAttempts.length,allScores=[...quizData.flatMap(q=>Object.values(q.results).filter(r=>r&&!r.refazendo).flatMap(quizAttempts).map(a=>scorePercent(a.score))),...generalQuizAttempts.map(a=>Number(a.score)).filter(Number.isFinite)];
   const avg=allScores.length?Math.round(allScores.reduce((s,n)=>s+n,0)/allScores.length):null;
   const challenges=students.reduce((s,u)=>s+challengeCount(u),0);
   byId("totalUsers").textContent=allUsers.length;byId("totalStudents").textContent=students.length;byId("totalLessons").textContent=lessons;byId("totalLessonQuizzes").textContent=totalCompleted;byId("averageScore").textContent=avg===null?"—":avg+"%";byId("totalChallenges").textContent=challenges;
   renderModulePerformance();renderActivitySummary();
   const recent=[...students].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,5);
-  byId("recentStudents").innerHTML=recent.length?recent.map(u=>{const q=quizStats(u);return `<tr><td class="student-email">${escapeHtml(u.email)}</td><td>${formatDate(u.created_at)}</td><td>${completedLessonCount(u)}/${TOTAL_LESSONS}</td><td>${q.completed}/${TOTAL_LESSONS}</td></tr>`}).join(""):'<tr><td colspan="4" class="empty">Ainda não há alunos cadastrados.</td></tr>';
+  byId("recentStudents").innerHTML=recent.length?recent.map(u=>{const q=quizStats(u);return `<tr><td class="student-email">${escapeHtml(u.email)}</td><td>${formatDate(u.created_at)}</td><td>${u.completed_lessons?.length||0}/${TOTAL_LESSONS}</td><td>${q.completed}/17</td></tr>`}).join(""):'<tr><td colspan="4" class="empty">Ainda não há alunos cadastrados.</td></tr>';
   renderStudents();renderAssessments();
   updateLastRefresh();
 }
@@ -72,7 +69,7 @@ function renderActivitySummary(){
 function renderStudents(){
  const term=byId("studentSearch").value.trim().toLowerCase(),filtered=students.filter(u=>(u.email||"").toLowerCase().includes(term));
  byId("studentCount").textContent=filtered.length+" aluno(s)";
- byId("studentsTable").innerHTML=filtered.length?filtered.map(u=>{const q=quizStats(u);return `<tr><td class="student-email">${escapeHtml(u.email)}</td><td>${formatDate(u.created_at)}</td><td>${completedLessonCount(u)}/${TOTAL_LESSONS}</td><td>${q.completed}/${TOTAL_LESSONS}</td><td>${q.average===null?"—":q.average+"%"}</td><td>${challengeCount(u)}/4</td><td>${completedModuleCount(u)}/4</td><td>${formatDate(u.updated_at)}</td></tr>`}).join(""):'<tr><td colspan="8" class="empty">Nenhum aluno encontrado.</td></tr>'
+ byId("studentsTable").innerHTML=filtered.length?filtered.map(u=>{const q=quizStats(u);return `<tr><td class="student-email">${escapeHtml(u.email)}</td><td>${formatDate(u.created_at)}</td><td>${u.completed_lessons?.length||0}/17</td><td>${q.completed}/17</td><td>${q.average===null?"—":q.average+"%"}</td><td>${challengeCount(u)}/4</td><td>${u.completed_modules?.length||0}/4</td><td>${formatDate(u.updated_at)}</td></tr>`}).join(""):'<tr><td colspan="8" class="empty">Nenhum aluno encontrado.</td></tr>'
 }
 function renderAssessments(){
  const rows=students.flatMap(u=>MODULES.flatMap(m=>m.lessons.map((lesson,index)=>{const id=m.id+"-aula-"+(index+1),r=getQuizResults(u)[id];if(!r||r.refazendo)return null;const attempts=quizAttempts(r),scores=attempts.map(a=>scorePercent(a.score));return{email:u.email,lesson,module:m.title,attempts,scores,date:r.data||attempts.at(-1)?.data}}))).filter(Boolean);
