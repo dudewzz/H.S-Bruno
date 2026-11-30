@@ -156,7 +156,7 @@ function abrirModalModulo(id) {
     etiqueta.textContent = modulo.area + " · EMENTA";
     const titulo = document.createElement("h2");
     titulo.id = "moduleModalTitle";
-    titulo.textContent = modulo.titulo.replace(modulo.area + " — ", "Módulo ");
+    titulo.textContent = modulo.titulo.replace(modulo.area + " — Módulo ", "Módulo ");
     tituloArea.append(etiqueta, titulo);
     const fechar = document.createElement("button");
     fechar.type = "button";
