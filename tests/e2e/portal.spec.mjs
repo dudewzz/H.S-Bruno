@@ -45,7 +45,7 @@ test("portal inicia, monta quatro módulos e não gera exceções JavaScript", a
 test("navegação, filtros e pesquisa exibem os módulos corretos", async ({ page }) => {
   await page.goto("/index.html");
   await page.locator("#authOverlay").evaluate(el => el.classList.add("hidden"));
-  await page.locator('button[data-page="cursos"]').click();
+  await page.locator('button.nav-link[data-page="cursos"]').click();
   await expect(page.locator("#cursos")).toHaveClass(/active/);
   await expect(page.locator("#allModules .module-card")).toHaveCount(4);
 
@@ -63,7 +63,7 @@ test("navegação, filtros e pesquisa exibem os módulos corretos", async ({ pag
 test("ementas respeitam 5, 4, 2 e 2 aulas, sem aulas extras", async ({ page }) => {
   await page.goto("/index.html");
   await page.locator("#authOverlay").evaluate(el => el.classList.add("hidden"));
-  await page.locator('button[data-page="cursos"]').click();
+  await page.locator('button.nav-link[data-page="cursos"]').click();
   const expected = [["hardware-1", 5], ["hardware-2", 4], ["software-1", 2], ["software-2", 2]];
   for (const [id, count] of expected) {
     const card = page.locator(`#allModules [data-module-id="${id}"]`);
@@ -78,7 +78,7 @@ test("ementas respeitam 5, 4, 2 e 2 aulas, sem aulas extras", async ({ page }) =
 test("quiz da aula valida três respostas, registra tentativa e habilita avanço", async ({ page }) => {
   await page.goto("/index.html");
   await page.locator("#authOverlay").evaluate(el => el.classList.add("hidden"));
-  await page.locator('button[data-page="cursos"]').click();
+  await page.locator('button.nav-link[data-page="cursos"]').click();
   await page.locator('#allModules [data-module-id="software-1"] button.primary').click();
   await page.locator("#moduleModal .module-modal-open-lesson").first().click();
   await expect(page.locator("#aula")).toHaveClass(/active/);
