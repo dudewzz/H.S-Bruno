@@ -102,11 +102,7 @@ function renderizarQuizDaAula() {
         const dataQuiz = new Date().toISOString();
         const atual = lerResultadosQuizzes()[idAula];
         const tentativas = [...(atual?.tentativas || []), { score, respostas: escolhas, data: dataQuiz }].slice(-50);
-        const registroQuiz = { score, respostas: escolhas, data: dataQuiz, tentativas };
-        if (moduloAtual.id === "software-1" || (moduloAtual.id === "software-2" && aulaAtualIndice === 1)) {
-            registroQuiz.contentVersion = 2;
-        }
-        salvarResultadoQuizAula(idAula, registroQuiz);
+        salvarResultadoQuizAula(idAula, { score, respostas: escolhas, data: dataQuiz, tentativas });
         atualizarResumo();
         if (videosAssistidos.includes(idAula)) {
             concluirAulaAtual().then(() => { renderizarQuizDaAula(); atualizarBotaoProximaAula(); });
