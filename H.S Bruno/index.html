@@ -548,6 +548,25 @@
                 </article>
             </div>
 
+
+            <article class="panel profile-password-card">
+                <div class="profile-card-heading">
+                    <div><small>SEGURANÇA DA CONTA</small><h2>Alterar senha</h2></div>
+                    <span aria-hidden="true">🔒</span>
+                </div>
+                <p>Para proteger sua conta, confirme sua senha atual antes de cadastrar uma nova.</p>
+                <form id="passwordForm" class="profile-password-form">
+                    <label for="currentPassword">Senha atual</label>
+                    <input id="currentPassword" type="password" autocomplete="current-password" required placeholder="Digite sua senha atual">
+                    <label for="newPassword">Nova senha</label>
+                    <input id="newPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="Mínimo de 6 caracteres">
+                    <label for="confirmNewPassword">Confirmar nova senha</label>
+                    <input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="Digite a nova senha novamente">
+                    <p id="passwordMessage" class="password-message" role="status" aria-live="polite"></p>
+                    <button class="primary" id="passwordSave" type="submit">Atualizar senha</button>
+                </form>
+            </article>
+
             <div class="profile-footer">
                 <p>Seus dados e seu progresso são individuais e vinculados à sua conta.</p>
                 <button class="secondary" id="profileSignOut" type="button">Sair da conta</button>
