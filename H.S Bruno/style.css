@@ -1438,3 +1438,23 @@ body.dark-mode .home-module-progress>span,
 body.dark-mode .home-widget-track{background:rgba(255,255,255,.10)!important}
 body:not(.dark-mode) .home-module-progress>span,
 body:not(.dark-mode) .home-widget-track{background:rgba(31,73,104,.16)!important}
+
+
+/* Formulário de alteração de senha no perfil */
+.profile-password-card{margin-top:20px;padding:24px}
+.profile-password-card>p{margin:0 0 18px;color:var(--muted,#718096);font-size:13px;line-height:1.6}
+.profile-password-form{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;max-width:760px}
+.profile-password-form label{font-size:12px;font-weight:700;color:var(--ink,#26384b);align-self:end}
+.profile-password-form input{width:100%;min-width:0;padding:12px 13px;border:1px solid var(--line,#dbe3ec);border-radius:11px;background:var(--surface,#fff);color:var(--ink,#26384b);font:inherit}
+.profile-password-form label:nth-of-type(3),.profile-password-form #confirmNewPassword,.profile-password-form .password-message,.profile-password-form button{grid-column:1/-1}
+.profile-password-form input:focus{outline:2px solid #6d9fe8;outline-offset:1px}
+.profile-password-form button{justify-self:start;min-width:160px}
+.password-message{min-height:18px;margin:2px 0 0;font-size:12px}
+.password-message.is-success{color:#25835b}
+.password-message.is-error{color:#bd4942}
+body.dark-mode .profile-password-card>p{color:#aebfd1}
+body.dark-mode .profile-password-form label{color:#dce8f5}
+body.dark-mode .profile-password-form input{background:#1c2933;border-color:#405366;color:#edf4fb}
+body.dark-mode .password-message.is-success{color:#8dd9b0}
+body.dark-mode .password-message.is-error{color:#ffaaa1}
+@media(max-width:620px){.profile-password-card{padding:18px}.profile-password-form{grid-template-columns:1fr;gap:8px}.profile-password-form label:nth-of-type(3),.profile-password-form #confirmNewPassword,.profile-password-form .password-message,.profile-password-form button{grid-column:1}}
