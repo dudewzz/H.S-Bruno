@@ -155,6 +155,73 @@ function configurarPerfilAluno() {
     });
 }
 
+
+function configurarAlteracaoSenha() {
+    const form = document.getElementById("passwordForm");
+    if (!form) return;
+
+    const mensagem = document.getElementById("passwordMessage");
+    const botao = document.getElementById("passwordSave");
+
+    form.addEventListener("submit", async evento => {
+        evento.preventDefault();
+        mensagem.textContent = "";
+        mensagem.className = "password-message";
+
+        if (!sessaoAtual?.user?.email) {
+            mensagem.textContent = "Entre na sua conta novamente para alterar a senha.";
+            return;
+        }
+
+        const senhaAtual = document.getElementById("currentPassword").value;
+        const novaSenha = document.getElementById("newPassword").value;
+        const confirmarSenha = document.getElementById("confirmNewPassword").value;
+
+        if (novaSenha.length < 6) {
+            mensagem.textContent = "A nova senha precisa ter pelo menos 6 caracteres.";
+            return;
+        }
+        if (novaSenha !== confirmarSenha) {
+            mensagem.textContent = "A confirmação não corresponde à nova senha.";
+            return;
+        }
+        if (senhaAtual === novaSenha) {
+            mensagem.textContent = "Escolha uma senha diferente da atual.";
+            return;
+        }
+
+        botao.disabled = true;
+        botao.textContent = "Atualizando...";
+
+        try {
+            // Confirma a identidade com a senha atual antes de permitir a alteração.
+            const { error: erroReautenticacao } = await supabaseClient.auth.signInWithPassword({
+                email: sessaoAtual.user.email,
+                password: senhaAtual
+            });
+            if (erroReautenticacao) {
+                throw new Error("A senha atual está incorreta.");
+            }
+
+            const { data, error } = await supabaseClient.auth.updateUser({ password: novaSenha });
+            if (error) throw error;
+
+            if (data?.user) sessaoAtual.user = data.user;
+            form.reset();
+            mensagem.textContent = "Senha alterada com sucesso!";
+            mensagem.classList.add("is-success");
+            mostrarToast("Sua senha foi atualizada com sucesso!");
+        } catch (erro) {
+            console.error("Erro ao alterar senha:", erro);
+            mensagem.textContent = erro.message || "Não foi possível alterar sua senha. Tente novamente.";
+            mensagem.classList.add("is-error");
+        } finally {
+            botao.disabled = false;
+            botao.textContent = "Atualizar senha";
+        }
+    });
+}
+
 async function carregarProgressoDaConta(){
  const idsValidos=modulos.flatMap(m=>m.aulas.map((_,i)=>idDaAula(m,i)));
  concluidos=[];aulasConcluidas=[];atividadesSemanais=[];pontuacaoAtual=null;
@@ -351,6 +418,7 @@ async function iniciarPortal() {
 
     document.getElementById("search").addEventListener("input", pesquisarCursos);
     configurarPerfilAluno();
+    configurarAlteracaoSenha();
 
     renderizarModulos();
 
